@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conhecendo a criança</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#333}
+.container{max-width:650px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:22px;padding:30px;box-shadow:0 5px 25px rgba(0,0,0,.08)}
+h1{text-align:center;margin-bottom:10px;color:#34495e}
+.subtitle{text-align:center;color:#777;margin-bottom:30px;line-height:1.5}
+.progress{height:8px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:30px}
+.progress-bar{height:100%;width:0%;background:#6c63ff;transition:.3s}
+.etapa{display:none}.etapa.ativa{display:block}
+h2{color:#4b4b6b;margin-bottom:20px}
+label{display:block;font-weight:bold;margin-top:18px;margin-bottom:7px;line-height:1.4}
+input,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:16px;font-family:inherit}
+textarea{min-height:100px;resize:vertical}
+.botoes{display:flex;justify-content:space-between;margin-top:30px;gap:10px}
+button{border:0;border-radius:12px;padding:14px 25px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.voltar{background:#e9e9ef}.continuar{background:#6c63ff;color:#fff;margin-left:auto}
+.final{display:none;text-align:center}.final h2{font-size:28px}.icone{font-size:55px;margin-bottom:15px}
+.final p{line-height:1.6;color:#666}
+.erro{display:none;margin-top:18px;padding:14px;border-radius:10px;background:#fff0f0;color:#9b1c1c;line-height:1.4}
+@media(max-width:600px){.container{padding:10px}.card{padding:22px;border-radius:18px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<h1>🌱 Conhecendo a criança</h1>
+<div class="subtitle">Antes de iniciarmos o acompanhamento, queremos conhecer um pouco melhor a criança.</div>
+<div class="progress"><div class="progress-bar" id="barra"></div></div>
+
+<div class="etapa ativa">
+<h2>👧 Quem é a criança?</h2>
+<label>Nome da criança</label><input id="nome">
+<label>Idade</label><input id="idade" type="number">
+<label>Em qual ano escolar ela está?</label><input id="ano">
+<label>Como é a rotina da criança?</label><textarea id="rotina"></textarea>
+<label>O que ela já consegue fazer sozinha?</label><textarea id="autonomia"></textarea>
+<label>Em quais tarefas ela mais precisa de ajuda?</label><textarea id="ajuda"></textarea>
+</div>
+
+<div class="etapa">
+<h2>💬 Principal preocupação</h2>
+<label>Qual é a maior preocupação da família atualmente?</label><textarea id="queixa"></textarea>
+<label>Quais dificuldades você percebe?</label><textarea id="dificuldades"></textarea>
+<label>Em quais situações essas dificuldades aparecem mais?</label><textarea id="momentos"></textarea>
+<label>O que a família já tentou fazer para ajudar?</label><textarea id="tentativas"></textarea>
+</div>
+
+<div class="etapa">
+<h2>📚 Aprendizagem</h2>
+<label>Como está a leitura?</label><textarea id="leitura"></textarea>
+<label>Como está a escrita?</label><textarea id="escrita"></textarea>
+<label>Como está a matemática?</label><textarea id="matematica"></textarea>
+<label>Como a criança reage às tarefas escolares?</label><textarea id="tarefas"></textarea>
+<label>Como é a atenção durante as atividades?</label><textarea id="atencao"></textarea>
+<label>O que acontece quando encontra uma atividade difícil?</label><textarea id="frustracao"></textarea>
+</div>
+
+<div class="etapa">
+<h2>🗣️ Comunicação</h2>
+<label>Como a criança costuma pedir o que quer ou expressar o que sente?</label><textarea id="comunicacao"></textarea>
+<label>Ela compreende bem instruções e recados simples?</label><textarea id="instrucoes"></textarea>
+</div>
+
+<div class="etapa">
+<h2>⭐ Interesses e preferências</h2>
+<label>Quais são os brinquedos, brincadeiras ou jogos preferidos?</label><textarea id="brincadeiras"></textarea>
+<label>Existe algum tema pelo qual ela demonstra muito interesse?</label><textarea id="interesses"></textarea>
+<label>O que costuma deixá-la mais motivada para participar?</label><textarea id="motivadores"></textarea>
+</div>
+
+<div class="etapa">
+<h2>🧩 Comportamento e reações</h2>
+<label>Quais situações deixam a criança irritada, triste ou resistente?</label><textarea id="resistencia"></textarea>
+<label>Como ela reage quando acontecem mudanças na rotina?</label><textarea id="mudancas"></textarea>
+<label>O que costuma ajudá-la a se acalmar ou se reorganizar?</label><textarea id="regulacao"></textarea>
+<label>Gostaria de acrescentar alguma informação importante?</label><textarea id="adicionais"></textarea>
+</div>
+
+<div class="botoes">
+<button class="voltar" id="btnVoltar" onclick="voltar()">Voltar</button>
+<button class="continuar" id="btnContinuar" onclick="avancar()">Continuar</button>
+</div>
+
+<div class="erro" id="erro"></div>
+
+<div class="final" id="final">
+<div class="icone">💚</div>
+<h2>Obrigada!</h2>
+<p>As informações foram registradas com sucesso.</p>
+<p>Elas serão utilizadas para auxiliar no planejamento psicopedagógico da criança.</p>
+</div>
+</div>
+</div>
+
+<script>
+const URL_APPS_SCRIPT = "COLE_AQUI_A_URL_DO_SEU_APPS_SCRIPT";
+let etapaAtual=0;
+const etapas=document.querySelectorAll(".etapa");
+
+function atualizar(){
+  etapas.forEach((e,i)=>e.classList.toggle("ativa",i===etapaAtual));
+  document.getElementById("barra").style.width=((etapaAtual+1)/etapas.length*100)+"%";
+  document.getElementById("btnVoltar").style.display=etapaAtual===0?"none":"block";
+  document.getElementById("btnContinuar").innerText=etapaAtual===etapas.length-1?"Enviar respostas":"Continuar";
+}
+
+function avancar(){
+  if(etapaAtual<etapas.length-1){etapaAtual++;atualizar();}
+  else enviar();
+}
+
+function voltar(){
+  if(etapaAtual>0){etapaAtual--;atualizar();}
+}
+
+function valor(id){return document.getElementById(id).value.trim();}
+
+function coletarDados(){
+  return {
+    nome:valor("nome"),idade:valor("idade"),ano:valor("ano"),
+    rotina:valor("rotina"),autonomia:valor("autonomia"),ajuda:valor("ajuda"),
+    queixa:valor("queixa"),dificuldades:valor("dificuldades"),momentos:valor("momentos"),tentativas:valor("tentativas"),
+    leitura:valor("leitura"),escrita:valor("escrita"),matematica:valor("matematica"),tarefas:valor("tarefas"),atencao:valor("atencao"),frustracao:valor("frustracao"),
+    comunicacao:valor("comunicacao"),instrucoes:valor("instrucoes"),
+    brincadeiras:valor("brincadeiras"),interesses:valor("interesses"),motivadores:valor("motivadores"),
+    resistencia:valor("resistencia"),mudancas:valor("mudancas"),regulacao:valor("regulacao"),adicionais:valor("adicionais")
+  };
+}
+
+async function enviar(){
+  const botao=document.getElementById("btnContinuar");
+  const erro=document.getElementById("erro");
+  erro.style.display="none";
+
+  if(URL_APPS_SCRIPT.includes("COLE_AQUI")){
+    erro.textContent="O endereço do sistema ainda não foi configurado.";
+    erro.style.display="block";
+    return;
+  }
+
+  botao.disabled=true;
+  botao.innerText="Enviando...";
+
+  try{
+    const resposta=await fetch(URL_APPS_SCRIPT,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(coletarDados())
+    });
+
+    const texto=await resposta.text();
+    let resultado;
+    try{resultado=JSON.parse(texto);}catch(e){resultado={sucesso:false,mensagem:texto};}
+
+    if(!resultado.sucesso) throw new Error(resultado.mensagem||"Não foi possível registrar as respostas.");
+
+    document.querySelectorAll(".etapa").forEach(e=>e.style.display="none");
+    document.querySelector(".botoes").style.display="none";
+    document.getElementById("barra").style.width="100%";
+    document.getElementById("final").style.display="block";
+
+  }catch(e){
+    erro.textContent="Não foi possível enviar as respostas. "+e.message;
+    erro.style.display="block";
+    botao.disabled=false;
+    botao.innerText="Enviar respostas";
+  }
+}
+
+atualizar();
+</script>
+</body>
+</html>
